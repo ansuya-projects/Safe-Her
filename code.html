@@ -1,0 +1,1028 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeHer — 3D Virtual Safety World</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'void': '#070512',
+            'surface': '#0D0921',
+            'surface-card': '#140F33',
+            'surface-elevated': '#1D1647',
+            'neon-pink': '#C90068',
+            'neon-pink-text': '#FF70B8',
+            'on-neon-pink': '#FFFFFF',
+            'neon-purple': '#6D28D9',
+            'on-neon-purple': '#FFFFFF',
+            'neon-cyan': '#00F0FF',
+            'on-neon-cyan': '#04101A',
+            'sos-red': '#C81E1E',
+            'on-sos-red': '#FFFFFF',
+            'text-main': '#F8F7FF',
+            'text-muted': '#B8B2D8',
+            'outline-glow': '#3B2D6E',
+          },
+          fontFamily: {
+            'headline': ['"Orbitron"', 'sans-serif'],
+            'body': ['"Space Grotesk"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-xl': ['52px', { lineHeight: '58px', letterSpacing: '1px', fontWeight: '800' }],
+            'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0.5px', fontWeight: '800' }],
+            'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '0.5px', fontWeight: '700' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0.25px', fontWeight: '700' }],
+            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.8px', fontWeight: '700' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '600' }],
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '72px',
+          },
+          borderRadius: {
+            'sm': '8px',
+            'md': '12px',
+            'lg': '18px',
+            'xl': '24px',
+            'full': '9999px',
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;family=Orbitron:wght@600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+
+    .world-stage { perspective: 1200px; }
+
+    .holo-panel-3d {
+      background: linear-gradient(145deg, rgba(29, 22, 71, 0.92), rgba(13, 9, 33, 0.96));
+      border: 1px solid rgba(255, 46, 147, 0.32);
+      box-shadow:
+        0 10px 0 0 #070414,
+        0 24px 48px -8px rgba(139, 92, 246, 0.22),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
+      transition: transform 220ms cubic-bezier(0.2, 0, 0, 1), box-shadow 220ms ease-out, border-color 220ms ease-out;
+      transform-style: preserve-3d;
+    }
+    .holo-panel-3d:hover {
+      border-color: rgba(0, 240, 255, 0.7);
+      box-shadow:
+        0 14px 0 0 #070414,
+        0 28px 56px -6px rgba(255, 46, 147, 0.28),
+        inset 0 1px 0 0 rgba(0, 240, 255, 0.45);
+    }
+
+    .btn-3d-pink {
+      box-shadow: 0 5px 0 0 #9D0B52, 0 12px 28px rgba(255, 46, 147, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+    }
+    .btn-3d-pink:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 0 #9D0B52, 0 6px 14px rgba(255, 46, 147, 0.35);
+    }
+
+    .btn-3d-purple {
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      box-shadow: 0 5px 0 0 #4C1D95, 0 12px 28px rgba(139, 92, 246, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+    }
+    .btn-3d-purple:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 0 #4C1D95;
+    }
+
+    .btn-3d-sos {
+      box-shadow: 0 5px 0 0 #7F1D1D, 0 12px 24px rgba(239, 68, 68, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+      transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+    }
+    .btn-3d-sos:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 0 #7F1D1D;
+    }
+
+    .planet-frame-3d {
+      border: 2px solid rgba(0, 240, 255, 0.45);
+      box-shadow:
+        0 14px 0 0 #09061A,
+        0 30px 60px rgba(255, 46, 147, 0.24),
+        0 0 80px rgba(139, 92, 246, 0.32);
+      transform-style: preserve-3d;
+      transition: transform 180ms ease-out;
+    }
+
+    @keyframes orbitSpin {
+      0% { transform: rotateX(68deg) rotateY(12deg) rotateZ(0deg); }
+      100% { transform: rotateX(68deg) rotateY(12deg) rotateZ(360deg); }
+    }
+    @keyframes floatObj {
+      0%, 100% { transform: translateY(0px) rotateZ(0deg); }
+      50% { transform: translateY(-10px) rotateZ(3deg); }
+    }
+    .orbit-ring-3d {
+      animation: orbitSpin 16s linear infinite;
+      border: 2px dashed rgba(0, 240, 255, 0.55);
+      box-shadow: 0 0 24px rgba(255, 46, 147, 0.35);
+    }
+    .float-3d {
+      animation: floatObj 5s ease-in-out infinite;
+    }
+
+    .neon-title-glow {
+      text-shadow: 0 0 24px rgba(255, 46, 147, 0.55), 0 4px 16px rgba(139, 92, 246, 0.65);
+    }
+
+    .holo-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(139, 92, 246, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(139, 92, 246, 0.08) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    #mouseAura {
+      pointer-events: none;
+      position: fixed;
+      width: 360px;
+      height: 360px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 46, 147, 0.16) 0%, rgba(0, 240, 255, 0.10) 45%, transparent 70%);
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      transition: left 120ms ease-out, top 120ms ease-out;
+    }
+
+    .side-scroll-track {
+      scrollbar-width: thin;
+      scrollbar-color: #00F0FF #140F33;
+      scroll-behavior: smooth;
+    }
+    .side-scroll-track::-webkit-scrollbar {
+      height: 8px;
+    }
+    .side-scroll-track::-webkit-scrollbar-track {
+      background: #140F33;
+      border-radius: 9999px;
+    }
+    .side-scroll-track::-webkit-scrollbar-thumb {
+      background: linear-gradient(90deg, #C90068, #00F0FF);
+      border-radius: 9999px;
+    }
+    .station-card-3d {
+      transform: perspective(1100px) rotateY(0deg);
+      transition: transform 240ms cubic-bezier(0.2, 0, 0, 1), border-color 220ms ease-out, box-shadow 220ms ease-out;
+    }
+    .station-card-3d:hover {
+      transform: perspective(1100px) translateY(-4px) rotateX(1.5deg);
+    }
+  </style>
+</head>
+<body class="bg-void text-text-main font-body antialiased selection:bg-neon-pink selection:text-on-neon-pink overflow-x-hidden">
+  <!-- Interactive 3D Particle Cosmos -->
+  <canvas id="cosmosCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+  <div id="mouseAura" style="left: 50%; top: 30%;" aria-hidden="true"></div>
+
+  <div class="relative z-10 min-h-[1024px] flex flex-col holo-grid-bg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Game HUD Navigation -->
+    <header class="sticky top-0 z-40 bg-void/90 border-b border-outline-glow">
+      <div class="max-w-6xl mx-auto px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="#home" class="flex items-center gap-gutter-sm shrink-0">
+          <span class="w-10 h-10 rounded-md bg-gradient-to-br from-neon-pink to-neon-purple flex items-center justify-center shadow-lg">
+            <span class="material-symbols-outlined text-on-neon-pink" aria-hidden="true">shield</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-text-main leading-none" data-design-text-token="title-lg">SAFEHER</span>
+            <span class="font-mono text-body-sm text-neon-cyan leading-none mt-1" data-design-text-token="body-sm">SHIELD REALM 3D</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary SafeHer 3D navigation" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="#home" class="font-headline text-label-md text-neon-cyan">HOME</a>
+          <a href="#about" class="font-headline text-label-md text-text-muted hover:text-neon-cyan">ABOUT</a>
+          <a href="#explore" class="font-headline text-label-md text-text-muted hover:text-neon-cyan">EXPLORE</a>
+          <a href="#features" class="font-headline text-label-md text-text-muted hover:text-neon-cyan">FEATURES</a>
+          <a href="#gallery" class="font-headline text-label-md text-text-muted hover:text-neon-cyan">GALLERY</a>
+          <a href="#contact" class="font-headline text-label-md text-text-muted hover:text-neon-cyan">CONTACT</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="../smart-sos/SmartSOS.html" class="px-gutter-md py-gutter-sm rounded-full bg-sos-red text-on-sos-red font-headline text-label-md btn-3d-sos whitespace-nowrap" data-design-text-token="label-md">
+            SOS 112
+          </a>
+          <a href="../dashboard/MainDashboard.html" class="px-gutter-md py-gutter-sm rounded-full bg-neon-pink text-on-neon-pink font-headline text-label-md btn-3d-pink whitespace-nowrap" data-design-text-token="label-md">
+            ENTER APP
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- 1. HOME: Full-Screen 3D Animated SafeHer Environment -->
+      <section id="home" class="world-stage pt-gutter-xl pb-section px-gutter-md max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+            <div class="inline-flex items-center gap-gutter-sm self-start px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-outline-glow">
+              <span class="w-2 h-2 rounded-full bg-neon-cyan"></span>
+              <span class="font-mono text-label-md text-neon-cyan" data-design-text-token="label-md">SMART WOMEN&#39;S SAFETY &amp; RIDE PROTECTION</span>
+            </div>
+
+            <h1 class="font-headline text-display-xl-mobile md:text-display-xl text-text-main neon-title-glow text-balance" data-design-text-token="display-xl-mobile">
+              YOUR SAFETY, YOUR JOURNEY, YOUR FREEDOM.
+            </h1>
+
+            <p class="font-body text-body-lg text-text-muted text-pretty max-w-prose" data-design-text-token="body-lg">
+              Enter the SafeHer 3D Protection Realm—where one-tap Smart SOS, Uber &amp; Rapido RideGuard tracking, AI guidance, and community safety maps guard every commute.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <a href="../dashboard/MainDashboard.html" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-neon-pink text-on-neon-pink font-headline text-label-lg btn-3d-pink" data-design-text-token="label-lg">
+                <span>ENTER THE WORLD</span>
+                <span class="material-symbols-outlined" aria-hidden="true">shield</span>
+              </a>
+              <a href="#explore" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-neon-purple text-on-neon-purple font-headline text-label-lg btn-3d-purple" data-design-text-token="label-lg">
+                <span>EXPLORE</span>
+                <span class="material-symbols-outlined" aria-hidden="true">explore</span>
+              </a>
+            </div>
+
+            <!-- HUD Telemetry Strip -->
+            <div class="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-outline-glow">
+              <div>
+                <p class="font-headline text-headline-md text-neon-cyan tabular-nums" data-design-text-token="headline-md">3 SEC</p>
+                <p class="font-mono text-body-sm text-text-muted" data-design-text-token="body-sm">SOS DISPATCH</p>
+              </div>
+              <div>
+                <p class="font-headline text-headline-md text-neon-pink-text tabular-nums" data-design-text-token="headline-md">24/7</p>
+                <p class="font-mono text-body-sm text-text-muted" data-design-text-token="body-sm">RIDEGUARD</p>
+              </div>
+              <div>
+                <p class="font-headline text-headline-md text-text-main tabular-nums" data-design-text-token="headline-md">112</p>
+                <p class="font-mono text-body-sm text-text-muted" data-design-text-token="body-sm">HELPLINE LINK</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Large 3D Floating SafeHer Shield City Stage -->
+          <div class="lg:col-span-6 relative flex items-center justify-center">
+            <div id="heroPlanetCard" class="relative w-full rounded-xl overflow-hidden planet-frame-3d bg-surface-card p-gutter-sm float-3d">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAIbRMY-kpmOBBWNNl9G6QRt1FzFjFk9blvdOOZq5f1h9TEsy8fe4XqxRlq70zrEboDPXVjrUIU69yRGlv1r2av0s7XO4PqUB4oiHiBLPfUSGlWedajXZLKKCuhPzqFv9jtTRvPAAJvaaR-C924Wt3Jv_Ppwgz5UFqooGScSV_9uwtOKB87YlFE-Fn9PgneJueZ2sRH2lOG-ii-wGNtDnsh1R31I6E2FNjNyGO59dXzYUjry2n0nwalbeHhZKpOn4Y" alt="SafeHer 3D holographic purple and pink shield orb hovering over a smart city" class="w-full h-64 md:h-96 object-cover rounded-lg">
+              <!-- Rotating 3D Orbital Overlay -->
+              <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <div class="w-56 h-56 md:w-72 md:h-72 rounded-full orbit-ring-3d"></div>
+              </div>
+              <div class="absolute bottom-gutter-md left-gutter-md right-gutter-md flex items-center justify-between px-gutter-md py-gutter-sm rounded-md bg-void/85 border border-outline-glow">
+                <span class="font-mono text-label-md text-neon-cyan">SHIELD CORE: ACTIVE</span>
+                <span class="font-mono text-body-sm text-text-main">12.9237° N, 77.4987° E</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ABOUT: SafeHer Mission Briefing HUD -->
+      <section id="about" class="py-section px-gutter-md max-w-6xl mx-auto">
+        <div class="holo-panel-3d rounded-xl p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+            <span class="font-mono text-label-md text-neon-cyan" data-design-text-token="label-md">02 // SYSTEM BRIEFING</span>
+            <h2 class="font-headline text-headline-lg text-text-main text-balance" data-design-text-token="headline-lg">PROACTIVE PROTECTION FOR EVERY COMMUTE</h2>
+            <p class="font-body text-body-lg text-text-muted text-pretty" data-design-text-token="body-lg">
+              Built for college students and solo travelers, SafeHer unites 14 interactive safety modules—from Smart SOS countdowns and Uber/Rapido RideGuard monitoring to Discreet Fake Calls and an AI Safety Assistant.
+            </p>
+          </div>
+          <div class="lg:col-span-5 grid grid-cols-2 gap-gutter-md">
+            <div class="rounded-lg bg-surface-elevated p-gutter-md border border-outline-glow text-center">
+              <p class="font-headline text-headline-lg text-neon-cyan tabular-nums">14</p>
+              <p class="font-mono text-body-sm text-text-muted">SAFETY MODULES</p>
+            </div>
+            <div class="rounded-lg bg-surface-elevated p-gutter-md border border-outline-glow text-center">
+              <p class="font-headline text-headline-lg text-neon-pink-text tabular-nums">100%</p>
+              <p class="font-mono text-body-sm text-text-muted">ENCRYPTED GPS</p>
+            </div>
+            <div class="rounded-lg bg-surface-elevated p-gutter-md border border-outline-glow text-center">
+              <p class="font-headline text-headline-lg text-text-main tabular-nums">112</p>
+              <p class="font-mono text-body-sm text-text-muted">RAPID DIAL</p>
+            </div>
+            <div class="rounded-lg bg-surface-elevated p-gutter-md border border-outline-glow text-center">
+              <p class="font-headline text-headline-lg text-neon-cyan tabular-nums">24/7</p>
+              <p class="font-mono text-body-sm text-text-muted">AI GUARDIAN</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. EXPLORE: IIT Bombay-Style Horizontal Side-Scrolling 3D SafeHer World (All 14 Pages) -->
+      <section id="explore" class="py-section px-gutter-md max-w-7xl mx-auto">
+        <div class="mb-gutter-lg flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-label-md text-neon-cyan" data-design-text-token="label-md">03 // SIDE-SCROLLING 3D SAFEHER WORLD</span>
+            <h2 class="font-headline text-headline-lg text-text-main" data-design-text-token="headline-lg">ALL 14 SAFETY PAGES IN 3D</h2>
+            <p class="font-body text-body-md text-text-muted max-w-2xl">Scroll sideways or use the 3D portal controls to traverse every SafeHer module—from Landing &amp; Auth to Smart SOS, RideGuard, Live GPS, AI Assistant, and Admin.</p>
+          </div>
+
+          <!-- Side-Scroll Camera Controls & Station Counter -->
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <span id="stationCounter" class="font-mono text-label-md text-neon-cyan px-gutter-md py-gutter-sm rounded-full bg-surface-card border border-outline-glow">01 / 14</span>
+            <button type="button" onclick="scrollWorld(-1)" aria-label="Scroll left to previous SafeHer 3D page" class="w-11 h-11 rounded-full bg-surface-elevated border border-outline-glow text-text-main hover:border-neon-cyan flex items-center justify-center btn-3d-purple">
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            </button>
+            <button type="button" onclick="scrollWorld(1)" aria-label="Scroll right to next SafeHer 3D page" class="w-11 h-11 rounded-full bg-neon-pink text-on-neon-pink flex items-center justify-center btn-3d-pink">
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 14-Page Quick-Jump HUD Rail -->
+        <div class="mb-gutter-lg flex items-center gap-gutter-sm overflow-x-auto pb-gutter-sm side-scroll-track" aria-label="Jump to any of the 14 SafeHer 3D pages">
+          <button type="button" onclick="jumpToStation(0)" class="hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-neon-pink text-on-neon-pink font-mono text-label-md">01 Landing</button>
+          <button type="button" onclick="jumpToStation(1)" class="hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-outline-glow text-text-muted hover:text-neon-cyan font-mono text-label-md">02 Auth</button>
+          <button type="button" onclick="jumpToStation(2)" class="hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-outline-glow text-text-muted hover:text-neon-cyan font-mono text-label-md">03 Dashboard</button>
+          <button type="button" onclick="jumpToStation(3)" class="hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-outline-glow text-text-muted hover:text-neon-cyan font-mono text-label-md">04 Smart SOS</button>
+          <button type="button" onclick="jumpToStation(4)" class="hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-outline-glow text-text-muted hover:text-neon-cyan font-mono text-label-md">05 RideGuard</button>
+          <button type="button" onclick="jumpToStation(5)" class="hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-outline-glow text-text-muted hover:text-neon-cyan font-mono text-label-md">06 Live GPS</button>
+          <button type="button" onclick="jumpToStation(6)" class="hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-outline-glow text-text-muted hover:text-neon-cyan font-mono text-label-md">07 Journey</button>
+          <button type="button" onclick="jumpToStation(7)" class="hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-outline-glow text-text-muted hover:text-neon-cyan font-mono text-label-md">08 Fake Call</button>
+          <button type="button" onclick="jumpToStation(8)" class="hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-outline-glow text-text-muted hover:text-neon-cyan font-mono text-label-md">09 Emergency</button>
+          <button type="button" onclick="jumpToStation(9)" class="hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-outline-glow text-text-muted hover:text-neon-cyan font-mono text-label-md">10 Community Map</button>
+          <button type="button" onclick="jumpToStation(10)" class="hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-outline-glow text-text-muted hover:text-neon-cyan font-mono text-label-md">11 Awareness</button>
+          <button type="button" onclick="jumpToStation(11)" class="hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-outline-glow text-text-muted hover:text-neon-cyan font-mono text-label-md">12 AI Assistant</button>
+          <button type="button" onclick="jumpToStation(12)" class="hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-outline-glow text-text-muted hover:text-neon-cyan font-mono text-label-md">13 Profile</button>
+          <button type="button" onclick="jumpToStation(13)" class="hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-outline-glow text-text-muted hover:text-neon-cyan font-mono text-label-md">14 Admin</button>
+        </div>
+
+        <!-- Horizontal Side-Scrolling 3D Track -->
+        <div id="worldTrack" class="side-scroll-track world-stage flex gap-gutter-lg overflow-x-auto snap-x snap-mandatory pb-gutter-lg">
+
+          <!-- STATION 01: LANDING PAGE -->
+          <article class="station-card holo-panel-3d station-card-3d snap-start shrink-0 w-[340px] md:w-[400px] rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-md text-neon-cyan">PAGE 01 // LANDING</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated font-mono text-body-sm text-neon-pink-text">ENTRY PORTAL</span>
+              </div>
+              <div class="rounded-lg overflow-hidden border border-outline-glow">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBycRiZqrYoQRwAphaAK8Cg4PA85ERSkOOHr6RtEr_rNEC13_AJ0I4SRDp43T02EtHmm0zMPFKDe0dw52yX9ZzgAQ4zpQVpftx7Y5oHugJAKz300NCKfs9u3P62mk13GnPyzJiBLGZ8_MSXE-y_U5xGtblaHTFqxIcivkRbZdWr-AlbRoUy4fwiGZY-orWcX95FJIgJPB606tRuCiraOb02_gm7zmePu3t7cbEn1giZcVCqAHEc" alt="SafeHer Landing Hero Preview" class="w-full h-36 object-cover">
+              </div>
+              <h3 class="font-headline text-headline-md text-text-main">SafeHer Landing Page</h3>
+              <p class="font-body text-body-md text-text-muted">Your Safety, Your Journey, Your Freedom. Introduces SOS dispatch, RideGuard, and community protection.</p>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="rounded-md bg-surface-elevated p-gutter-sm border border-outline-glow">
+                  <p class="font-mono text-body-sm text-neon-cyan">BENEFIT 01</p>
+                  <p class="font-body text-body-sm text-text-main">3-sec SOS Alert</p>
+                </div>
+                <div class="rounded-md bg-surface-elevated p-gutter-sm border border-outline-glow">
+                  <p class="font-mono text-body-sm text-neon-pink-text">BENEFIT 02</p>
+                  <p class="font-body text-body-sm text-text-main">RideGuard Live</p>
+                </div>
+              </div>
+            </div>
+            <a href="../landing/LandingPage.html" class="w-full text-center px-gutter-lg py-gutter-sm rounded-full bg-neon-pink text-on-neon-pink font-headline text-label-md btn-3d-pink">OPEN LANDING PAGE</a>
+          </article>
+
+          <!-- STATION 02: AUTHENTICATION -->
+          <article class="station-card holo-panel-3d station-card-3d snap-start shrink-0 w-[340px] md:w-[400px] rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-md text-neon-cyan">PAGE 02 // AUTHENTICATION</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated font-mono text-body-sm text-neon-cyan">SECURITY GATE</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-text-main">Login &amp; Registration</h3>
+              <div class="flex gap-gutter-xs">
+                <button type="button" onclick="setAuthTab(&#39;login&#39;)" id="authTabLogin" class="flex-1 py-gutter-xs rounded-md bg-neon-purple text-on-neon-purple font-mono text-label-md">LOGIN</button>
+                <button type="button" onclick="setAuthTab(&#39;register&#39;)" id="authTabReg" class="flex-1 py-gutter-xs rounded-md bg-surface-elevated text-text-muted font-mono text-label-md">REGISTER</button>
+                <button type="button" onclick="setAuthTab(&#39;forgot&#39;)" id="authTabForgot" class="flex-1 py-gutter-xs rounded-md bg-surface-elevated text-text-muted font-mono text-label-md">RESET</button>
+              </div>
+              <div class="rounded-lg bg-void/70 border border-outline-glow p-gutter-md flex flex-col gap-gutter-sm">
+                <p id="authModeLabel" class="font-mono text-body-sm text-neon-cyan">SIGN IN TO SAFEHER SHIELD</p>
+                <input type="email" value="ananya.sharma@rvce.edu.in" aria-label="SafeHer Email" class="w-full rounded-md border border-outline-glow bg-surface px-gutter-sm py-gutter-xs text-body-md text-text-main">
+                <div class="relative flex items-center">
+                  <input id="miniAuthPass" type="password" value="SafeHer@2026" aria-label="SafeHer Password" class="w-full rounded-md border border-outline-glow bg-surface px-gutter-sm py-gutter-xs text-body-md text-text-main pr-10">
+                  <button type="button" onclick="toggleMiniPass()" aria-label="Toggle password visibility" class="absolute right-2 text-neon-cyan">
+                    <span id="miniPassIcon" class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <a href="../auth/Authentication.html" class="w-full text-center px-gutter-lg py-gutter-sm rounded-full bg-neon-purple text-on-neon-purple font-headline text-label-md btn-3d-purple">OPEN AUTHENTICATION</a>
+          </article>
+
+          <!-- STATION 03: MAIN DASHBOARD -->
+          <article class="station-card holo-panel-3d station-card-3d snap-start shrink-0 w-[340px] md:w-[400px] rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-md text-neon-cyan">PAGE 03 // MAIN DASHBOARD</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated font-mono text-body-sm text-neon-pink-text">COMMAND HUD</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-text-main">Welcome, Ananya</h3>
+              <div class="rounded-lg bg-surface-elevated border border-outline-glow p-gutter-md flex items-center justify-between">
+                <div>
+                  <p class="font-mono text-body-sm text-neon-cyan">ACTIVE STATUS</p>
+                  <p class="font-body text-body-md text-text-main">Shield Online · 2 Contacts</p>
+                </div>
+                <button type="button" onclick="jumpToStation(3)" class="w-14 h-14 rounded-full bg-sos-red text-on-sos-red font-headline text-label-md btn-3d-sos">SOS</button>
+              </div>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="rounded-md bg-void/70 p-gutter-sm border border-outline-glow">
+                  <p class="font-mono text-body-sm text-text-muted">TRUSTED</p>
+                  <p class="font-body text-body-md text-text-main">Mom, Priya Nair</p>
+                </div>
+                <div class="rounded-md bg-void/70 p-gutter-sm border border-outline-glow">
+                  <p class="font-mono text-body-sm text-text-muted">SAFE TRIPS</p>
+                  <p class="font-headline text-title-lg text-neon-cyan">24 Logged</p>
+                </div>
+              </div>
+            </div>
+            <a href="../dashboard/MainDashboard.html" class="w-full text-center px-gutter-lg py-gutter-sm rounded-full bg-neon-pink text-on-neon-pink font-headline text-label-md btn-3d-pink">OPEN MAIN DASHBOARD</a>
+          </article>
+
+          <!-- STATION 04: SMART SOS -->
+          <article class="station-card holo-panel-3d station-card-3d snap-start shrink-0 w-[340px] md:w-[400px] rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-md text-neon-pink-text">PAGE 04 // SMART SOS</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-sos-red font-mono text-body-sm text-on-sos-red">EMERGENCY CORE</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-text-main">Smart SOS Trigger</h3>
+              <div class="rounded-lg bg-void/80 border border-sos-red/60 p-gutter-md flex flex-col items-center gap-gutter-sm text-center">
+                <button type="button" onclick="toggleMiniSos()" id="miniSosBtn" class="w-24 h-24 rounded-full bg-sos-red text-on-sos-red font-headline text-headline-md btn-3d-sos">SOS</button>
+                <p id="miniSosStatus" class="font-mono text-body-sm text-neon-cyan">TAP ORB FOR 5-SEC COUNTDOWN</p>
+                <button type="button" onclick="cancelMiniSos()" id="miniSosCancel" class="hidden px-gutter-md py-gutter-xs rounded-full bg-surface-elevated border border-outline-glow text-text-main font-mono text-body-sm">CANCEL ALERT</button>
+              </div>
+              <p class="font-body text-body-sm text-text-muted">Broadcasts live GPS &amp; SMS preview to Mom and Priya Nair automatically.</p>
+            </div>
+            <a href="../smart-sos/SmartSOS.html" class="w-full text-center px-gutter-lg py-gutter-sm rounded-full bg-sos-red text-on-sos-red font-headline text-label-md btn-3d-sos">OPEN SMART SOS</a>
+          </article>
+
+          <!-- STATION 05: RIDEGUARD -->
+          <article class="station-card holo-panel-3d station-card-3d snap-start shrink-0 w-[340px] md:w-[400px] rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-md text-neon-cyan">PAGE 05 // RIDEGUARD</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated font-mono text-body-sm text-neon-cyan">UBER &amp; RAPIDO</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-text-main">RideGuard Protection</h3>
+              <div class="flex gap-gutter-sm">
+                <button type="button" onclick="setMiniRide(&#39;Uber&#39;)" id="rideUberBtn" class="flex-1 py-gutter-xs rounded-md bg-neon-purple text-on-neon-purple font-mono text-label-md">UBER CAB</button>
+                <button type="button" onclick="setMiniRide(&#39;Rapido&#39;)" id="rideRapidoBtn" class="flex-1 py-gutter-xs rounded-md bg-surface-elevated text-text-muted font-mono text-label-md">RAPIDO AUTO</button>
+              </div>
+              <div class="rounded-lg bg-void/70 border border-outline-glow p-gutter-md flex flex-col gap-gutter-xs font-mono text-body-sm">
+                <p class="text-neon-cyan" id="miniRideProvider">PROVIDER: UBER PREMIER</p>
+                <p class="text-text-main">DRIVER: Rajesh Kumar</p>
+                <p class="text-text-main">VEHICLE: KA-01-AB-4829</p>
+                <p class="text-text-muted">ROUTE: RVCE Gate → Indiranagar</p>
+              </div>
+              <button type="button" onclick="toggleMiniRideState()" id="miniRideActionBtn" class="w-full py-gutter-xs rounded-md bg-surface-elevated border border-neon-cyan text-neon-cyan font-mono text-label-md">START RIDE MONITORING</button>
+            </div>
+            <a href="../rideguard/RideGuard.html" class="w-full text-center px-gutter-lg py-gutter-sm rounded-full bg-neon-pink text-on-neon-pink font-headline text-label-md btn-3d-pink">OPEN RIDEGUARD</a>
+          </article>
+
+          <!-- STATION 06: LIVE LOCATION -->
+          <article class="station-card holo-panel-3d station-card-3d snap-start shrink-0 w-[340px] md:w-[400px] rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-md text-neon-cyan">PAGE 06 // LIVE LOCATION</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated font-mono text-body-sm text-neon-cyan">GPS BEACON</span>
+              </div>
+              <div class="rounded-lg overflow-hidden border border-outline-glow relative">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBksubg3iUlw_iNl2RjHpktDSmMntUQECl82kIugKz1XeUUp_VzNLzoRAxkKd2UeiMWbHViyKKHl7uWZxJlPo2mm_MIj-RdRi16U_Yut-UOUqgG9UJMPM8AbW5uZbuKnVdWjc3ONsUEu7qDlWDJOFw00Bk5NCUcxL-cbOUs9IYITSERpnuEA48l7tGUeQNu0D0p6D0bRhtvalCDAbGsfWQP15iMUA_5qnzUsmK3m6bWrgY8SkfM6LI0-AA" alt="Live GPS City Map" class="w-full h-32 object-cover">
+                <span id="gpsShareBadge" class="absolute bottom-2 left-2 px-gutter-sm py-gutter-xs rounded bg-void/90 font-mono text-body-sm text-neon-cyan">GPS LOCKED: 12.9237° N</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-text-main">Live Location Sharing</h3>
+              <div class="flex gap-gutter-sm">
+                <button type="button" onclick="setGpsShare(true)" class="flex-1 py-gutter-xs rounded-md bg-neon-purple text-on-neon-purple font-mono text-body-sm">SHARE LIVE</button>
+                <button type="button" onclick="setGpsShare(false)" class="flex-1 py-gutter-xs rounded-md bg-surface-elevated border border-outline-glow text-text-main font-mono text-body-sm">STOP SHARING</button>
+              </div>
+            </div>
+            <a href="../live-location/LiveLocation.html" class="w-full text-center px-gutter-lg py-gutter-sm rounded-full bg-neon-purple text-on-neon-purple font-headline text-label-md btn-3d-purple">OPEN LIVE LOCATION</a>
+          </article>
+
+          <!-- STATION 07: JOURNEY MONITORING -->
+          <article class="station-card holo-panel-3d station-card-3d snap-start shrink-0 w-[340px] md:w-[400px] rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-md text-neon-cyan">PAGE 07 // JOURNEY MONITOR</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated font-mono text-body-sm text-neon-pink-text">ROUTE AI</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-text-main">Deviation &amp; Stop Radar</h3>
+              <div class="rounded-lg bg-void/70 border border-outline-glow p-gutter-md flex flex-col gap-gutter-sm">
+                <p class="font-mono text-body-sm text-neon-cyan">EXPECTED ROUTE: 98% MATCH</p>
+                <p class="font-body text-body-sm text-text-muted">Prolonged stop check: 04m 12s stationary alert.</p>
+                <button type="button" onclick="confirmMiniSafe()" id="miniSafeBtn" class="w-full py-gutter-xs rounded-md bg-neon-cyan text-on-neon-cyan font-headline text-label-md">I AM SAFE — CONFIRM</button>
+              </div>
+            </div>
+            <a href="../journey-monitoring/JourneyMonitoring.html" class="w-full text-center px-gutter-lg py-gutter-sm rounded-full bg-neon-pink text-on-neon-pink font-headline text-label-md btn-3d-pink">OPEN JOURNEY MONITOR</a>
+          </article>
+
+          <!-- STATION 08: FAKE CALL -->
+          <article class="station-card holo-panel-3d station-card-3d snap-start shrink-0 w-[340px] md:w-[400px] rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-md text-neon-cyan">PAGE 08 // FAKE CALL</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated font-mono text-body-sm text-neon-pink-text">STEALTH EXIT</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-text-main">Simulated Incoming Call</h3>
+              <div class="rounded-lg bg-void/80 border border-outline-glow p-gutter-md text-center flex flex-col items-center gap-gutter-sm">
+                <span class="w-12 h-12 rounded-full bg-neon-purple text-on-neon-purple flex items-center justify-center">
+                  <span class="material-symbols-outlined" aria-hidden="true">call</span>
+                </span>
+                <p class="font-headline text-title-lg text-text-main">Mom (Calling...)</p>
+                <p id="miniCallStatus" class="font-mono text-body-sm text-neon-cyan">STANDBY — READY TO TRIGGER</p>
+                <div class="flex gap-gutter-sm w-full">
+                  <button type="button" onclick="setMiniCall(true)" class="flex-1 py-gutter-xs rounded-full bg-neon-purple text-on-neon-purple font-mono text-body-sm">START CALL</button>
+                  <button type="button" onclick="setMiniCall(false)" class="flex-1 py-gutter-xs rounded-full bg-sos-red text-on-sos-red font-mono text-body-sm">END CALL</button>
+                </div>
+              </div>
+            </div>
+            <a href="../fake-call/FakeCall.html" class="w-full text-center px-gutter-lg py-gutter-sm rounded-full bg-neon-purple text-on-neon-purple font-headline text-label-md btn-3d-purple">OPEN FAKE CALL</a>
+          </article>
+
+          <!-- STATION 09: EMERGENCY HELP -->
+          <article class="station-card holo-panel-3d station-card-3d snap-start shrink-0 w-[340px] md:w-[400px] rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-md text-neon-pink-text">PAGE 09 // EMERGENCY HELP</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-sos-red font-mono text-body-sm text-on-sos-red">112 / 1091</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-text-main">Helplines &amp; Safe Spots</h3>
+              <div class="flex flex-col gap-gutter-xs font-mono text-body-sm">
+                <div class="p-gutter-sm rounded-md bg-void/70 border border-outline-glow flex justify-between">
+                  <span class="text-text-main">National Emergency</span>
+                  <span class="text-neon-pink-text">112</span>
+                </div>
+                <div class="p-gutter-sm rounded-md bg-void/70 border border-outline-glow flex justify-between">
+                  <span class="text-text-main">Women&#39;s Helpline</span>
+                  <span class="text-neon-cyan">1091</span>
+                </div>
+                <div class="p-gutter-sm rounded-md bg-void/70 border border-outline-glow flex justify-between">
+                  <span class="text-text-main">Kengeri Police Station</span>
+                  <span class="text-text-muted">1.2 km</span>
+                </div>
+                <div class="p-gutter-sm rounded-md bg-void/70 border border-outline-glow flex justify-between">
+                  <span class="text-text-main">BGS Global Hospital</span>
+                  <span class="text-text-muted">2.4 km</span>
+                </div>
+              </div>
+            </div>
+            <a href="../emergency-help/EmergencyHelp.html" class="w-full text-center px-gutter-lg py-gutter-sm rounded-full bg-sos-red text-on-sos-red font-headline text-label-md btn-3d-sos">OPEN EMERGENCY HELP</a>
+          </article>
+
+          <!-- STATION 10: COMMUNITY SAFETY MAP -->
+          <article class="station-card holo-panel-3d station-card-3d snap-start shrink-0 w-[340px] md:w-[400px] rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-md text-neon-cyan">PAGE 10 // COMMUNITY MAP</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated font-mono text-body-sm text-neon-cyan">CROWD RADAR</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-text-main">Community Safety Map</h3>
+              <p class="font-body text-body-sm text-text-muted">Report poorly lit streets or isolated stops and browse verified community safety alerts.</p>
+              <div class="rounded-lg bg-void/70 border border-outline-glow p-gutter-md flex flex-col gap-gutter-xs">
+                <p class="font-mono text-body-sm text-neon-pink-text">VERIFIED REPORT · 25m AGO</p>
+                <p class="font-body text-body-md text-text-main">Mysore Rd Underpass — Poor Streetlighting</p>
+                <span class="self-start px-gutter-sm py-gutter-xs rounded bg-surface-elevated font-mono text-body-sm text-neon-cyan">REVIEWED BY MODERATOR</span>
+              </div>
+            </div>
+            <a href="../community-safety-map/CommunitySafetyMap.html" class="w-full text-center px-gutter-lg py-gutter-sm rounded-full bg-neon-pink text-on-neon-pink font-headline text-label-md btn-3d-pink">OPEN COMMUNITY MAP</a>
+          </article>
+
+          <!-- STATION 11: SAFETY AWARENESS -->
+          <article class="station-card holo-panel-3d station-card-3d snap-start shrink-0 w-[340px] md:w-[400px] rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-md text-neon-cyan">PAGE 11 // SAFETY AWARENESS</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated font-mono text-body-sm text-neon-cyan">KNOWLEDGE HUB</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-text-main">Safety Guides &amp; Tips</h3>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="rounded-md bg-void/70 p-gutter-sm border border-outline-glow">
+                  <p class="font-headline text-body-md text-neon-cyan">Travel</p>
+                  <p class="font-body text-body-sm text-text-muted">Verify cab plates before boarding</p>
+                </div>
+                <div class="rounded-md bg-void/70 p-gutter-sm border border-outline-glow">
+                  <p class="font-headline text-body-md text-neon-pink-text">Personal</p>
+                  <p class="font-body text-body-sm text-text-muted">Share live ETA with contacts</p>
+                </div>
+                <div class="rounded-md bg-void/70 p-gutter-sm border border-outline-glow">
+                  <p class="font-headline text-body-md text-text-main">Cyber</p>
+                  <p class="font-body text-body-sm text-text-muted">Lock location permissions</p>
+                </div>
+                <div class="rounded-md bg-void/70 p-gutter-sm border border-outline-glow">
+                  <p class="font-headline text-body-md text-neon-cyan">Prepared</p>
+                  <p class="font-body text-body-sm text-text-muted">Speed-dial 112 &amp; 1091</p>
+                </div>
+              </div>
+            </div>
+            <a href="../safety-awareness/SafetyAwareness.html" class="w-full text-center px-gutter-lg py-gutter-sm rounded-full bg-neon-purple text-on-neon-purple font-headline text-label-md btn-3d-purple">OPEN SAFETY AWARENESS</a>
+          </article>
+
+          <!-- STATION 12: SAFEHER AI ASSISTANT -->
+          <article class="station-card holo-panel-3d station-card-3d snap-start shrink-0 w-[340px] md:w-[400px] rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-md text-neon-cyan">PAGE 12 // AI ASSISTANT</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated font-mono text-body-sm text-neon-cyan">24/7 AI</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-text-main">SafeHer AI Guardian</h3>
+              <div class="rounded-lg bg-void/75 border border-outline-glow p-gutter-md flex flex-col gap-gutter-sm">
+                <p id="miniAiReply" class="font-body text-body-sm text-text-main">Hi Ananya! Ask me about night travel safety, cab checks, or emergency helplines.</p>
+                <div class="flex flex-wrap gap-gutter-xs">
+                  <button type="button" onclick="askMiniAi(&#39;cab&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated border border-outline-glow font-mono text-body-sm text-neon-cyan">Cab Check?</button>
+                  <button type="button" onclick="askMiniAi(&#39;stop&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated border border-outline-glow font-mono text-body-sm text-neon-pink-text">Unsafe Stop?</button>
+                </div>
+              </div>
+            </div>
+            <a href="../ai-assistant/SafeHerAIAssistant.html" class="w-full text-center px-gutter-lg py-gutter-sm rounded-full bg-neon-pink text-on-neon-pink font-headline text-label-md btn-3d-pink">OPEN AI ASSISTANT</a>
+          </article>
+
+          <!-- STATION 13: USER PROFILE -->
+          <article class="station-card holo-panel-3d station-card-3d snap-start shrink-0 w-[340px] md:w-[400px] rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-md text-neon-cyan">PAGE 13 // USER PROFILE</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated font-mono text-body-sm text-neon-cyan">IDENTITY</span>
+              </div>
+              <div class="flex items-center gap-gutter-md">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0YpbuDvhKTcJk0MKVEW1G94hoM1X-NwZAVf_o2djuR-Gfd8BCKdTMbOhrO372gS8jEU69kLQG8GK-5Y6e0Tm4ioxubNhbFMpXaS0ZUXuC5Vc_AZkholoVMeb8dff7Hqi3-M3wS864fG24m-FB-lX9bnT-YmkzjnItUR-WLcD9fg17prJYE-ELAo5aZ-VmZ4e_5N0Nf0LvpBepXj7zE768Uk8fM-N-nHsGT5wRFqNgANNFDm_R8Q" alt="Ananya Sharma Avatar" class="w-14 h-14 rounded-full object-cover border-2 border-neon-cyan">
+                <div>
+                  <h3 class="font-headline text-title-lg text-text-main">Ananya Sharma</h3>
+                  <p class="font-mono text-body-sm text-text-muted">RVCE Bengaluru · Verified</p>
+                </div>
+              </div>
+              <div class="rounded-lg bg-void/70 border border-outline-glow p-gutter-md flex flex-col gap-gutter-xs font-body text-body-sm text-text-muted">
+                <p>Trusted Contacts: Mom (+91 98450...), Priya Nair</p>
+                <p>Journey History: 24 completed rides</p>
+                <p>Privacy: Encrypted GPS Auto-Share ON</p>
+              </div>
+            </div>
+            <a href="../user-profile/UserProfile.html" class="w-full text-center px-gutter-lg py-gutter-sm rounded-full bg-neon-purple text-on-neon-purple font-headline text-label-md btn-3d-purple">OPEN USER PROFILE</a>
+          </article>
+
+          <!-- STATION 14: ADMIN DASHBOARD -->
+          <article class="station-card holo-panel-3d station-card-3d snap-start shrink-0 w-[340px] md:w-[400px] rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-md text-neon-cyan">PAGE 14 // ADMIN DASHBOARD</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-elevated font-mono text-body-sm text-neon-pink-text">MODERATION</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-text-main">Community Moderation</h3>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="rounded-md bg-void/70 p-gutter-sm border border-outline-glow text-center">
+                  <p class="font-headline text-headline-md text-neon-cyan">128</p>
+                  <p class="font-mono text-body-sm text-text-muted">APPROVED</p>
+                </div>
+                <div class="rounded-md bg-void/70 p-gutter-sm border border-outline-glow text-center">
+                  <p class="font-headline text-headline-md text-neon-pink-text">6</p>
+                  <p class="font-mono text-body-sm text-text-muted">FLAGGED</p>
+                </div>
+              </div>
+              <p class="font-body text-body-sm text-text-muted">Review incoming community safety reports, remove spam, and track city-wide safety metrics.</p>
+            </div>
+            <a href="../admin-dashboard/AdminDashboard.html" class="w-full text-center px-gutter-lg py-gutter-sm rounded-full bg-neon-pink text-on-neon-pink font-headline text-label-md btn-3d-pink">OPEN ADMIN DASHBOARD</a>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- 4. FEATURES: 3D Holographic Safety Systems -->
+      <section id="features" class="py-section px-gutter-md max-w-6xl mx-auto">
+        <div class="mb-gutter-xl flex flex-col gap-gutter-xs">
+          <span class="font-mono text-label-md text-neon-cyan" data-design-text-token="label-md">04 // CORE SYSTEMS</span>
+          <h2 class="font-headline text-headline-lg text-text-main" data-design-text-token="headline-lg">SAFEHER CAPABILITIES</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+          <a href="../journey-monitoring/JourneyMonitoring.html" class="holo-panel-3d rounded-xl p-gutter-xl flex flex-col gap-gutter-md">
+            <span class="w-12 h-12 rounded-lg bg-neon-pink text-on-neon-pink flex items-center justify-center">
+              <span class="material-symbols-outlined" aria-hidden="true">route</span>
+            </span>
+            <h3 class="font-headline text-title-lg text-text-main">Prolonged Stop Radar</h3>
+            <p class="font-body text-body-md text-text-muted">Automatic &#34;Are You Safe?&#34; check-ins whenever your cab pauses unexpectedly.</p>
+          </a>
+
+          <a href="../fake-call/FakeCall.html" class="holo-panel-3d rounded-xl p-gutter-xl flex flex-col gap-gutter-md">
+            <span class="w-12 h-12 rounded-lg bg-neon-purple text-on-neon-purple flex items-center justify-center">
+              <span class="material-symbols-outlined" aria-hidden="true">call</span>
+            </span>
+            <h3 class="font-headline text-title-lg text-text-main">Discreet Fake Call</h3>
+            <p class="font-body text-body-md text-text-muted">Simulate a realistic incoming call from Mom to exit uncomfortable moments safely.</p>
+          </a>
+
+          <a href="../ai-assistant/SafeHerAIAssistant.html" class="holo-panel-3d rounded-xl p-gutter-xl flex flex-col gap-gutter-md">
+            <span class="w-12 h-12 rounded-lg bg-neon-cyan text-on-neon-cyan flex items-center justify-center">
+              <span class="material-symbols-outlined" aria-hidden="true">smart_toy</span>
+            </span>
+            <h3 class="font-headline text-title-lg text-text-main">SafeHer AI Guardian</h3>
+            <p class="font-body text-body-md text-text-muted">24/7 calm guidance on travel safety, legal rights, and emergency helplines.</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- 5. GALLERY: 3D SafeHer World Archive -->
+      <section id="gallery" class="py-section px-gutter-md max-w-6xl mx-auto">
+        <div class="mb-gutter-xl flex flex-col gap-gutter-xs">
+          <span class="font-mono text-label-md text-neon-cyan" data-design-text-token="label-md">05 // VISUAL ARCHIVE</span>
+          <h2 class="font-headline text-headline-lg text-text-main" data-design-text-token="headline-lg">SAFEHER 3D SHOWCASE</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+          <figure class="holo-panel-3d rounded-xl p-gutter-sm flex flex-col gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAIbRMY-kpmOBBWNNl9G6QRt1FzFjFk9blvdOOZq5f1h9TEsy8fe4XqxRlq70zrEboDPXVjrUIU69yRGlv1r2av0s7XO4PqUB4oiHiBLPfUSGlWedajXZLKKCuhPzqFv9jtTRvPAAJvaaR-C924Wt3Jv_Ppwgz5UFqooGScSV_9uwtOKB87YlFE-Fn9PgneJueZ2sRH2lOG-ii-wGNtDnsh1R31I6E2FNjNyGO59dXzYUjry2n0nwalbeHhZKpOn4Y" alt="3D SafeHer Shield Orb over Smart City" class="w-full h-48 object-cover rounded-lg">
+            <figcaption class="px-gutter-sm pb-gutter-xs">
+              <p class="font-headline text-title-lg text-text-main">Orbital Shield Grid</p>
+              <p class="font-mono text-body-sm text-neon-cyan">3D CITY PROTECTION</p>
+            </figcaption>
+          </figure>
+
+          <figure class="holo-panel-3d rounded-xl p-gutter-sm flex flex-col gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBycRiZqrYoQRwAphaAK8Cg4PA85ERSkOOHr6RtEr_rNEC13_AJ0I4SRDp43T02EtHmm0zMPFKDe0dw52yX9ZzgAQ4zpQVpftx7Y5oHugJAKz300NCKfs9u3P62mk13GnPyzJiBLGZ8_MSXE-y_U5xGtblaHTFqxIcivkRbZdWr-AlbRoUy4fwiGZY-orWcX95FJIgJPB606tRuCiraOb02_gm7zmePu3t7cbEn1giZcVCqAHEc" alt="Evening Commuter Protected by SafeHer" class="w-full h-48 object-cover rounded-lg">
+            <figcaption class="px-gutter-sm pb-gutter-xs">
+              <p class="font-headline text-title-lg text-text-main">Evening Commute</p>
+              <p class="font-mono text-body-sm text-neon-pink-text">LIVE RIDEGUARD</p>
+            </figcaption>
+          </figure>
+
+          <figure class="holo-panel-3d rounded-xl p-gutter-sm flex flex-col gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBksubg3iUlw_iNl2RjHpktDSmMntUQECl82kIugKz1XeUUp_VzNLzoRAxkKd2UeiMWbHViyKKHl7uWZxJlPo2mm_MIj-RdRi16U_Yut-UOUqgG9UJMPM8AbW5uZbuKnVdWjc3ONsUEu7qDlWDJOFw00Bk5NCUcxL-cbOUs9IYITSERpnuEA48l7tGUeQNu0D0p6D0bRhtvalCDAbGsfWQP15iMUA_5qnzUsmK3m6bWrgY8SkfM6LI0-AA" alt="Live GPS Safety Map" class="w-full h-48 object-cover rounded-lg">
+            <figcaption class="px-gutter-sm pb-gutter-xs">
+              <p class="font-headline text-title-lg text-text-main">Community Radar</p>
+              <p class="font-mono text-body-sm text-neon-cyan">VERIFIED SAFE ZONES</p>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 6. CONTACT: Emergency & Hackathon Comms Terminal -->
+      <section id="contact" class="py-section px-gutter-md max-w-4xl mx-auto">
+        <div class="holo-panel-3d rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-label-md text-neon-cyan" data-design-text-token="label-md">06 // COMMS &amp; HELPLINE TERMINAL</span>
+            <h2 class="font-headline text-headline-lg text-text-main" data-design-text-token="headline-lg">CONNECT WITH SAFEHER</h2>
+            <p class="font-body text-body-md text-text-muted">Need immediate help? Dial 112 (Emergency) or 1091 (Women&#39;s Helpline). Or send a message to our hackathon team.</p>
+          </div>
+
+          <form class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md" onsubmit="event.preventDefault(); document.getElementById(&#39;txStatus&#39;).classList.remove(&#39;hidden&#39;);">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-mono text-label-md text-neon-cyan">YOUR NAME</span>
+              <input type="text" placeholder="Ananya Sharma" required class="w-full rounded-md border border-outline-glow bg-void px-gutter-md py-gutter-sm text-text-main focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-mono text-label-md text-neon-cyan">EMAIL ADDRESS</span>
+              <input type="email" placeholder="ananya.sharma@rvce.edu.in" required class="w-full rounded-md border border-outline-glow bg-void px-gutter-md py-gutter-sm text-text-main focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan">
+            </label>
+            <label class="md:col-span-2 flex flex-col gap-gutter-xs">
+              <span class="font-mono text-label-md text-neon-cyan">SAFETY FEEDBACK OR INQUIRY</span>
+              <textarea rows="3" placeholder="Share feedback or request a campus safety demo..." class="w-full rounded-md border border-outline-glow bg-void px-gutter-md py-gutter-sm text-text-main focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan"></textarea>
+            </label>
+            <div id="txStatus" class="hidden md:col-span-2 rounded-md bg-surface-elevated border border-neon-cyan p-gutter-md font-mono text-body-md text-neon-cyan">
+              TRANSMISSION CONFIRMED // SAFEHER TEAM WILL RESPOND SHORTLY.
+            </div>
+            <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-gutter-md">
+              <a href="../emergency-help/EmergencyHelp.html" class="font-mono text-label-md text-neon-pink-text hover:underline">OPEN EMERGENCY 112 DIRECTORY</a>
+              <button type="submit" class="px-gutter-xl py-gutter-md rounded-full bg-neon-pink text-on-neon-pink font-headline text-label-lg btn-3d-pink">
+                SEND MESSAGE
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-outline-glow bg-void/95 py-gutter-lg px-gutter-md">
+      <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-gutter-md text-body-sm text-text-muted">
+        <p class="font-headline text-label-md text-text-main">SAFEHER – SMART WOMEN&#39;S SAFETY &amp; RIDE PROTECTION SYSTEM</p>
+        <p class="font-mono text-body-sm text-neon-cyan">YOUR SAFETY, YOUR JOURNEY, YOUR FREEDOM.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('cosmosCanvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 95; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        z: Math.random() * 2 + 0.5,
+        color: i % 3 === 0 ? '#FF2E93' : (i % 3 === 1 ? '#8B5CF6' : '#00F0FF')
+      });
+    }
+
+    function animateCosmos() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const dx = (mouseX - canvas.width / 2) * 0.0008;
+      const dy = (mouseY - canvas.height / 2) * 0.0008;
+      for (const s of stars) {
+        s.x += dx * s.z * 8;
+        s.y += dy * s.z * 8 - 0.15 * s.z;
+        if (s.x < 0) s.x = canvas.width;
+        if (s.x > canvas.width) s.x = 0;
+        if (s.y < 0) s.y = canvas.height;
+        if (s.y > canvas.height) s.y = 0;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.z * 1.1, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.fill();
+      }
+      requestAnimationFrame(animateCosmos);
+    }
+    animateCosmos();
+
+    const aura = document.getElementById('mouseAura');
+    const heroCard = document.getElementById('heroPlanetCard');
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      aura.style.left = e.clientX + 'px';
+      aura.style.top = e.clientY + 'px';
+      if (heroCard) {
+        const rx = ((e.clientY / window.innerHeight) - 0.5) * -8;
+        const ry = ((e.clientX / window.innerWidth) - 0.5) * 10;
+        heroCard.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+      }
+    });
+
+    const worldTrack = document.getElementById('worldTrack');
+    const stationCards = Array.from(document.querySelectorAll('.station-card'));
+    const hudJumps = Array.from(document.querySelectorAll('.hud-jump'));
+    const stationCounter = document.getElementById('stationCounter');
+    let currentStation = 0;
+
+    function updateStationHud(idx) {
+      currentStation = Math.max(0, Math.min(stationCards.length - 1, idx));
+      if (stationCounter) {
+        stationCounter.textContent = String(currentStation + 1).padStart(2, '0') + ' / 14';
+      }
+      hudJumps.forEach((btn, i) => {
+        if (i === currentStation) {
+          btn.className = 'hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-neon-pink text-on-neon-pink font-mono text-label-md';
+        } else {
+          btn.className = 'hud-jump shrink-0 px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-outline-glow text-text-muted hover:text-neon-cyan font-mono text-label-md';
+        }
+      });
+    }
+
+    function jumpToStation(idx) {
+      const target = stationCards[idx];
+      if (target && worldTrack) {
+        worldTrack.scrollTo({ left: target.offsetLeft - worldTrack.offsetLeft, behavior: 'smooth' });
+        updateStationHud(idx);
+      }
+    }
+
+    function scrollWorld(dir) {
+      jumpToStation(currentStation + dir);
+    }
+
+    if (worldTrack) {
+      worldTrack.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          worldTrack.scrollLeft += e.deltaY * 1.4;
+        }
+      }, { passive: false });
+
+      worldTrack.addEventListener('scroll', () => {
+        const scrollLeft = worldTrack.scrollLeft;
+        let closest = 0;
+        let minDist = Infinity;
+        stationCards.forEach((card, i) => {
+          const dist = Math.abs((card.offsetLeft - worldTrack.offsetLeft) - scrollLeft);
+          if (dist < minDist) {
+            minDist = dist;
+            closest = i;
+          }
+        });
+        updateStationHud(closest);
+      });
+    }
+
+    // Station 02: Auth Tabs & Password Toggle
+    function setAuthTab(mode) {
+      const labels = {
+        login: 'SIGN IN TO SAFEHER SHIELD',
+        register: 'CREATE NEW SAFEHER ACCOUNT',
+        forgot: 'RECOVER PASSWORD VIA OTP'
+      };
+      document.getElementById('authModeLabel').textContent = labels[mode];
+      ['authTabLogin', 'authTabReg', 'authTabForgot'].forEach((id) => {
+        const el = document.getElementById(id);
+        const active = (id === 'authTabLogin' && mode === 'login') || (id === 'authTabReg' && mode === 'register') || (id === 'authTabForgot' && mode === 'forgot');
+        el.className = active
+          ? 'flex-1 py-gutter-xs rounded-md bg-neon-purple text-on-neon-purple font-mono text-label-md'
+          : 'flex-1 py-gutter-xs rounded-md bg-surface-elevated text-text-muted font-mono text-label-md';
+      });
+    }
+
+    function toggleMiniPass() {
+      const inp = document.getElementById('miniAuthPass');
+      const icon = document.getElementById('miniPassIcon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        inp.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    // Station 04: Smart SOS Countdown
+    let miniSosTimer = null;
+    function toggleMiniSos() {
+      if (miniSosTimer) return;
+      let sec = 5;
+      const status = document.getElementById('miniSosStatus');
+      const cancelBtn = document.getElementById('miniSosCancel');
+      cancelBtn.classList.remove('hidden');
+      status.textContent = `DISPATCHING IN ${sec}s...`;
+      miniSosTimer = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          status.textContent = `DISPATCHING IN ${sec}s...`;
+        } else {
+          clearInterval(miniSosTimer);
+          miniSosTimer = null;
+          status.textContent = 'SOS SENT TO MOM & PRIYA NAIR!';
+        }
+      }, 1000);
+    }
+
+    function cancelMiniSos() {
+      if (miniSosTimer) {
+        clearInterval(miniSosTimer);
+        miniSosTimer = null;
+      }
+      document.getElementById('miniSosStatus').textContent = 'ALERT CANCELLED — YOU ARE SAFE';
+      document.getElementById('miniSosCancel').classList.add('hidden');
+    }
+
+    // Station 05: RideGuard Toggle
+    let rideActive = false;
+    function setMiniRide(provider) {
+      const uber = document.getElementById('rideUberBtn');
+      const rapido = document.getElementById('rideRapidoBtn');
+      document.getElementById('miniRideProvider').textContent = provider === 'Uber' ? 'PROVIDER: UBER PREMIER' : 'PROVIDER: RAPIDO AUTO';
+      uber.className = provider === 'Uber'
+        ? 'flex-1 py-gutter-xs rounded-md bg-neon-purple text-on-neon-purple font-mono text-label-md'
+        : 'flex-1 py-gutter-xs rounded-md bg-surface-elevated text-text-muted font-mono text-label-md';
+      rapido.className = provider === 'Rapido'
+        ? 'flex-1 py-gutter-xs rounded-md bg-neon-purple text-on-neon-purple font-mono text-label-md'
+        : 'flex-1 py-gutter-xs rounded-md bg-surface-elevated text-text-muted font-mono text-label-md';
+    }
+
+    function toggleMiniRideState() {
+      rideActive = !rideActive;
+      const btn = document.getElementById('miniRideActionBtn');
+      btn.textContent = rideActive ? 'RIDE ACTIVE — END MONITORING' : 'START RIDE MONITORING';
+    }
+
+    // Station 06: Live Location Sharing
+    function setGpsShare(sharing) {
+      document.getElementById('gpsShareBadge').textContent = sharing
+        ? 'LIVE LINK SHARED WITH MOM'
+        : 'SHARING PAUSED — GPS READY';
+    }
+
+    // Station 07: Journey Monitor
+    function confirmMiniSafe() {
+      document.getElementById('miniSafeBtn').textContent = 'STATUS CONFIRMED: SAFE';
+    }
+
+    // Station 08: Fake Call
+    function setMiniCall(active) {
+      document.getElementById('miniCallStatus').textContent = active
+        ? 'RINGING... FAKE CALL ACTIVE'
+        : 'CALL ENDED — STANDBY';
+    }
+
+    // Station 12: SafeHer AI
+    function askMiniAi(topic) {
+      const reply = document.getElementById('miniAiReply');
+      reply.textContent = topic === 'cab'
+        ? 'Verify the KA-01 plate number, share your RideGuard link with Mom, and sit behind the driver seat.'
+        : 'If your cab stops unexpectedly, tap "I Am Safe" only if clear—otherwise trigger Smart SOS or Fake Call.';
+    }
+  </script>
+
+
+</body></html>
